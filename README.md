@@ -3,6 +3,18 @@ Omeka S module for sharing content via 1) Social Media and 2) Embedding Omeka S 
 
 See the [Omeka S user manual](http://omeka.org/s/docs/user-manual/modules/sharing/) for user documentation.
 
+## Per-page metadata
+
+Items and media expose a description and image automatically, but ordinary site
+pages have none, so their Open Graph / search-engine tags are limited. To set
+these per page, add the **Page metadata** block to the page. It is invisible on
+the live page and lets you provide:
+
+- a **Description**, emitted as both `<meta name="description">` and
+  `<meta property="og:description">`, and
+- an optional **Sharing image** (`og:image`) that overrides the image Omeka would
+  otherwise pick from the page's attachments.
+
 ## Installation
 
 See general end user documentation for [Installing a module](http://omeka.org/s/docs/user-manual/modules/#installing-modules)

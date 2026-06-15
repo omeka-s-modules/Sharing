@@ -267,12 +267,50 @@ class Module extends AbstractModule
                 }
                 break;
             case 'Omeka\Controller\Site\Page':
+                // Look for a "Page metadata" block providing per-page metadata.
+                $pageMetadataBlock = null;
                 foreach ($view->page->blocks() as $block) {
-                    foreach ($block->attachments() as $attachment) {
-                        $item = $attachment->item();
-                        if ($item && ($primaryMedia = $item->primaryMedia())) {
-                            $metaProperties['og:image'] = $primaryMedia->thumbnailUrl('large');
-                            break 2;
+                    if ($block->layout() === 'sharingPageMetadata') {
+                        $pageMetadataBlock = $block;
+                        break;
+                    }
+                }
+
+                // The custom description feeds both og:description and the plain
+                // meta description (which site pages otherwise lack).
+                $description = $pageMetadataBlock
+                    ? trim((string) $pageMetadataBlock->dataValue('description', ''))
+                    : '';
+                if ($description !== '') {
+                    $metaProperties['og:description'] = $description;
+                    $view->headMeta()->appendName('description', $description);
+                }
+
+                // Image: an explicit asset override wins; otherwise fall back to
+                // the first attached item's primary media (the original behaviour).
+                $customImage = null;
+                if ($pageMetadataBlock && ($assetId = $pageMetadataBlock->dataValue('og_image'))) {
+                    try {
+                        $asset = $view->api()->read('assets', $assetId)->getContent();
+                        $assetUrl = $asset->assetUrl();
+                        // Open Graph requires an absolute URL.
+                        $customImage = (strncmp($assetUrl, 'http', 4) === 0)
+                            ? $assetUrl
+                            : $view->serverUrl($assetUrl);
+                    } catch (\Exception $e) {
+                        // Asset was removed or is inaccessible; fall through to the default.
+                    }
+                }
+                if ($customImage !== null) {
+                    $metaProperties['og:image'] = $customImage;
+                } else {
+                    foreach ($view->page->blocks() as $block) {
+                        foreach ($block->attachments() as $attachment) {
+                            $item = $attachment->item();
+                            if ($item && ($primaryMedia = $item->primaryMedia())) {
+                                $metaProperties['og:image'] = $primaryMedia->thumbnailUrl('large');
+                                break 2;
+                            }
                         }
                     }
                 }
