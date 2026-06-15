@@ -20,6 +20,7 @@ return [
     'block_layouts' => [
         'invokables' => [
             'sharing' => Site\BlockLayout\Sharing::class,
+            'sharingPageMetadata' => Site\BlockLayout\PageMetadata::class,
         ],
     ],
     'resource_page_block_layouts' => [
