@@ -35,9 +35,9 @@ class OembedController extends AbstractActionController
         $escapeHtml = $this->viewHelpers()->get('escapeHtml');
 
         // This pattern matches public resource page URLs.
-        $isItemMatch = preg_match('#^.+/s/(.+)/item/(\d+)$#i', $url->getPath(), $itemMatches);
-        $isMediaMatch = preg_match('#^.+/s/(.+)/media/(\d+)$#i', $url->getPath(), $mediaMatches);
-        $isPageMatch = preg_match('#^.+/s/(.+)/page/(.+)$#i', $url->getPath(), $pageMatches);
+        $isItemMatch = preg_match('#^.*/s/(.+)/item/(\d+)$#i', $url->getPath(), $itemMatches);
+        $isMediaMatch = preg_match('#^.*/s/(.+)/media/(\d+)$#i', $url->getPath(), $mediaMatches);
+        $isPageMatch = preg_match('#^.*/s/(.+)/page/(.+)$#i', $url->getPath(), $pageMatches);
 
         // Handle a public item page.
         if ($isItemMatch) {
